@@ -58,6 +58,11 @@ if [ "$profile" = linux-desktop ]; then
   echo "Optional, Linux keyboards only. keyd: git clone https://github.com/achinhchin/keyd ~/.config/keyd && sudo sh ~/.config/keyd/setup.sh"
 fi
 
+if [ "$profile" = linux-desktop ]; then
+  say "Network (NetworkManager: nmtui / nmcli)"
+  sh "$here/linux/network.sh" || echo "FAILED: network setup"
+fi
+
 [ "$profile" = macos ] && echo "macOS: skipped sway, mako, keyd, setup-desktop (Linux only)."
 [ "$profile" = linux-headless ] && echo "Headless Linux: skipped sway, mako, ghostty and desktop packages."
 say "Done. Next: gh auth login, chsh -s \$(command -v fish), then log out and in."

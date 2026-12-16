@@ -11,3 +11,4 @@ git clone https://github.com/achinhchin/setup && sh setup/install.sh
 - Fonts to add by hand from Google Fonts: Inter, Kanit, Prompt, Noto Symbols.
 - Per device: `install.sh` detects macOS, Linux desktop or headless Linux (override with `--desktop` or `--headless`). macOS and headless skip sway, mako and ghostty. `setup-desktop.sh` only applies the OpenGL workaround on Intel HD 4000. `mkey` finds the backlight devices itself. `ts` is a placeholder for tmux.
 - Not here: keyd (own repo), systemd user units (server-specific).
+- Network (Linux desktop only, never headless/server): `linux/network.sh` asks first, then hands networking to NetworkManager (`nmtui`, `nmcli`). Old `/etc/network` settings are backed up.
