@@ -3,13 +3,28 @@
 set -e
 here=$(cd "$(dirname "$0")" && pwd); d=$(date +%F)
 os=$(uname -s)
+# Profile: macos | linux-desktop | linux-headless. Override: --desktop | --headless
+profile=
+case "$os" in
+  Darwin) profile=macos ;;
+  Linux)
+    for a in "$@"; do case "$a" in --desktop) profile=linux-desktop;; --headless) profile=linux-headless;; esac; done
+    if [ -z "$profile" ]; then
+      if [ -n "$WAYLAND_DISPLAY$DISPLAY" ] || command -v sway >/dev/null 2>&1 || [ -d /usr/share/wayland-sessions ] || [ -d /usr/share/xsessions ]; then profile=linux-desktop; else profile=linux-headless; fi
+    fi
+    command -v apt >/dev/null 2>&1 || { echo "Only apt-based Linux is automated. Install git curl unzip fish gh yourself, then re-run."; }
+    ;;
+  *) echo "Unsupported OS: $os"; exit 1 ;;
+esac
+echo "Detected: $os, profile $profile (override with --desktop / --headless)"
 say() { printf '\n== %s\n' "$*"; }
 
 say "Base tools"
 if [ "$os" = Darwin ]; then
   command -v brew >/dev/null || /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  brew install git curl fish gh
-else
+  brew install git curl fish gh neovim tmux eza fd ripgrep zoxide lazygit tree-sitter-cli
+  brew install --cask ghostty 2>/dev/null || echo "ghostty cask not available: install it by hand"
+elif command -v apt >/dev/null 2>&1; then
   sudo apt update && sudo apt install -y git curl unzip fish gh
 fi
 
@@ -36,11 +51,13 @@ if [ ! -d "$fonts/BlexMono" ]; then
 fi
 echo "Inter, Kanit, Prompt, Noto Symbols: download from fonts.google.com into $fonts (see README)"
 
-if [ "$os" = Linux ]; then
+if [ "$profile" = linux-desktop ]; then
   say "Linux desktop (sway, mako, fontconfig, helpers)"
   echo "Run once: sudo sh $here/linux/setup-desktop.sh   (ghostty, grim, swaylock... ; Intel HD 4000 block is for old hardware only)"
   sh "$here/linux/link.sh"
-  echo "keyd: git clone https://github.com/achinhchin/keyd ~/.config/keyd && sudo sh ~/.config/keyd/setup.sh"
+  echo "Optional, Linux keyboards only. keyd: git clone https://github.com/achinhchin/keyd ~/.config/keyd && sudo sh ~/.config/keyd/setup.sh"
 fi
 
+[ "$profile" = macos ] && echo "macOS: skipped sway, mako, keyd, setup-desktop (Linux only)."
+[ "$profile" = linux-headless ] && echo "Headless Linux: skipped sway, mako, ghostty and desktop packages."
 say "Done. Next: gh auth login, chsh -s \$(command -v fish), then log out and in."
