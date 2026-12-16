@@ -34,6 +34,8 @@ if [ -f /etc/network/interfaces ]; then
     done
     echo "Old settings saved in $backup"
 fi
+# NetworkManager needs the wpa_supplicant service for Wi-Fi; ifupdown setups leave it disabled
+systemctl cat wpa_supplicant >/dev/null 2>&1 && sudo systemctl enable --now wpa_supplicant
 sudo systemctl enable NetworkManager
 sudo systemctl restart NetworkManager
 sleep 3
