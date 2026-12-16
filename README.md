@@ -1,0 +1,13 @@
+# setup
+
+Bring up a new device with my environment. No secrets in this repo.
+
+```sh
+git clone https://github.com/achinhchin/setup && sh setup/install.sh
+```
+
+- `install.sh`: base tools, fish, gh, the dotfile repos (nvim, herdr, tmux, ghostty, fish, statusline, skill), BlexMono Nerd Font. Existing files are moved to `<path>.bak-<date>`, never overwritten.
+- `linux/` (Linux only): `sway/`, `mako/` (notifications), `fontconfig/`, `bin/` helpers, linked into `$HOME` by `link.sh`; `setup-desktop.sh` installs apt packages.
+- Fonts to add by hand from Google Fonts: Inter, Kanit, Prompt, Noto Symbols.
+- Hardware-specific: `linux/bin/mkey` uses `intel_backlight` and `smc::kbd_backlight` (MacBook); `ts` is a placeholder for tmux.
+- Not here: keyd (own repo), systemd user units (server-specific).

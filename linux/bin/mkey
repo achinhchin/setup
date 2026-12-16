@@ -1,0 +1,15 @@
+#!/bin/sh
+# Hardware key actions, then refresh the bar immediately
+sink=@DEFAULT_AUDIO_SINK@
+case "$1" in
+    vol-up)    wpctl set-mute $sink 0; wpctl set-volume -l 1.0 $sink 5%+ ;;
+    vol-down)  wpctl set-volume $sink 5%- ;;
+    mute)      wpctl set-mute $sink toggle ;;
+    mic-mute)  wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle ;;
+    bri-up)    brightnessctl -q -d intel_backlight set 5%+ ;;
+    bri-down)  brightnessctl -q -d intel_backlight -n1 set 5%- ;;
+    kbd-up)    brightnessctl -q -d smc::kbd_backlight set 10%+ ;;
+    kbd-down)  brightnessctl -q -d smc::kbd_backlight set 10%- ;;
+esac
+pid=$(cat "${XDG_RUNTIME_DIR:-/tmp}/sway-status.pid" 2>/dev/null) && kill -USR1 "$pid" 2>/dev/null
+exit 0

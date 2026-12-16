@@ -1,0 +1,20 @@
+#!/bin/sh
+# Text for swaybar: volume, battery (+ while charging), date and time
+echo $$ > "${XDG_RUNTIME_DIR:-/tmp}/sway-status.pid"
+trap : USR1
+while :; do
+    out=
+    vol=$(pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null | grep -o '[0-9]*%' | head -1)
+    pactl get-sink-mute @DEFAULT_SINK@ 2>/dev/null | grep -q yes && vol=muted
+    [ -n "$vol" ] && out="vol $vol"
+    for b in /sys/class/power_supply/BAT*; do
+        [ -r "$b/capacity" ] || continue
+        s=
+        [ "$(cat "$b/status")" = Charging ] && s=+
+        out="${out:+$out | }$s$(cat "$b/capacity")%"
+    done
+    printf '%s%s \n' "${out:+$out | }" "$(date '+%y-%m-%d | %H:%M')"
+    sleep 5 &
+    wait $!
+    kill $! 2>/dev/null
+done

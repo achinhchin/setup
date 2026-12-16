@@ -1,0 +1,4 @@
+#!/bin/sh
+# Default terminal: Ghostty (via /usr/local/bin/ghostty), falling back to foot.
+command -v ghostty >/dev/null 2>&1 && exec ghostty "$@"
+exec foot "$@"
