@@ -281,7 +281,7 @@ bindsym $mod+Ctrl+n exec makoctl mode -t do-not-disturb
 #
 bar {
     position top
-    font pango:Inter Variable, BlexMono Nerd Font 10
+    font pango:Inter Variable, BlexMono Nerd Font 14
     status_command $HOME/.local/bin/sway-status
     status_padding 2
 
